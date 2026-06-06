@@ -11,10 +11,12 @@ export async function validateAuthMethod(
   authMethod: string,
 ): Promise<string | null> {
   loadEnvironment(loadSettings().merged, process.cwd());
-  if (
-    authMethod === AuthType.LOGIN_WITH_GOOGLE ||
-    authMethod === AuthType.COMPUTE_ADC
-  ) {
+
+  if (authMethod === AuthType.LOGIN_WITH_GOOGLE) {
+    return 'Browser login is deprecated. Please use the GEMINI_API_KEY environment variable.';
+  }
+
+  if (authMethod === AuthType.COMPUTE_ADC) {
     return null;
   }
 

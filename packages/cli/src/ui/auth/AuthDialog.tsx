@@ -22,7 +22,6 @@ import {
 import { useKeypress } from '../hooks/useKeypress.js';
 import { AuthState } from '../types.js';
 import { validateAuthMethodWithSettings } from './useAuth.js';
-import { relaunchApp } from '../../utils/processUtils.js';
 
 interface AuthDialogProps {
   config: Config;
@@ -41,13 +40,8 @@ export function AuthDialog({
   onAuthError,
   setAuthContext,
 }: AuthDialogProps): React.JSX.Element {
-  const [exiting, setExiting] = useState(false);
+  const [exiting] = useState(false);
   let items = [
-    {
-      label: 'Sign in with Google',
-      value: AuthType.LOGIN_WITH_GOOGLE,
-      key: AuthType.LOGIN_WITH_GOOGLE,
-    },
     ...(process.env['CLOUD_SHELL'] === 'true'
       ? [
           {
@@ -107,7 +101,7 @@ export function AuthDialog({
       return item.value === AuthType.USE_GEMINI;
     }
 
-    return item.value === AuthType.LOGIN_WITH_GOOGLE;
+    return item.value === AuthType.USE_GEMINI;
   });
   if (settings.merged.security.auth.enforcedType) {
     initialAuthIndex = 0;
@@ -120,7 +114,6 @@ export function AuthDialog({
       }
       if (authType) {
         const needsRestart =
-          authType === AuthType.LOGIN_WITH_GOOGLE ||
           (authType === AuthType.USE_VERTEX_AI &&
             process.env['CLOUD_SHELL'] === 'true');
 
@@ -132,14 +125,6 @@ export function AuthDialog({
         await clearCachedCredentialFile();
 
         settings.setValue(scope, 'security.auth.selectedType', authType);
-        if (
-          authType === AuthType.LOGIN_WITH_GOOGLE &&
-          config.isBrowserLaunchSuppressed()
-        ) {
-          setExiting(true);
-          setTimeout(relaunchApp, 100);
-          return;
-        }
 
         if (authType === AuthType.USE_GEMINI) {
           // Always show the API key input dialog so the user can

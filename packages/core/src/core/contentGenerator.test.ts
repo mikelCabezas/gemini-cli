@@ -47,11 +47,6 @@ describe('getAuthTypeFromEnv', () => {
     vi.unstubAllEnvs();
   });
 
-  it('should detect LOGIN_WITH_GOOGLE when GOOGLE_GENAI_USE_GCA is true', () => {
-    vi.stubEnv('GOOGLE_GENAI_USE_GCA', 'true');
-    expect(getAuthTypeFromEnv()).toBe(AuthType.LOGIN_WITH_GOOGLE);
-  });
-
   it('should detect USE_VERTEX_AI when GOOGLE_GENAI_USE_VERTEXAI is true', () => {
     vi.stubEnv('GOOGLE_GENAI_USE_VERTEXAI', 'true');
     expect(getAuthTypeFromEnv()).toBe(AuthType.USE_VERTEX_AI);
@@ -127,23 +122,6 @@ describe('createContentGenerator', () => {
       mockConfigWithRecordResponses,
     );
     expect(generator).toBeInstanceOf(RecordingContentGenerator);
-  });
-
-  it('should create a CodeAssistContentGenerator when AuthType is LOGIN_WITH_GOOGLE', async () => {
-    const mockGenerator = {} as unknown as ContentGenerator;
-    vi.mocked(createCodeAssistContentGenerator).mockResolvedValue(
-      mockGenerator as never,
-    );
-    const generator = await createContentGenerator(
-      {
-        authType: AuthType.LOGIN_WITH_GOOGLE,
-      },
-      mockConfig,
-    );
-    expect(createCodeAssistContentGenerator).toHaveBeenCalled();
-    expect(generator).toEqual(
-      new LoggingContentGenerator(mockGenerator, mockConfig),
-    );
   });
 
   it('should create a CodeAssistContentGenerator when AuthType is COMPUTE_ADC', async () => {
@@ -362,7 +340,7 @@ describe('createContentGenerator', () => {
 
     await createContentGenerator(
       {
-        authType: AuthType.LOGIN_WITH_GOOGLE,
+        authType: AuthType.COMPUTE_ADC,
       },
       mockConfig,
     );
@@ -375,7 +353,7 @@ describe('createContentGenerator', () => {
           'Another-Header': 'another value',
         }),
       },
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.COMPUTE_ADC,
       mockConfig,
       undefined,
     );

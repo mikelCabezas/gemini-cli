@@ -5,7 +5,6 @@
  */
 
 import type {
-  OpenDialogActionReturn,
   SlashCommand,
   LogoutActionReturn,
 } from './types.js';
@@ -19,9 +18,11 @@ const authLoginCommand: SlashCommand = {
   description: 'Sign in or change the authentication method',
   kind: CommandKind.BUILT_IN,
   autoExecute: true,
-  action: (_context, _args): OpenDialogActionReturn => ({
-    type: 'dialog',
-    dialog: 'auth',
+  action: (_context, _args) => ({
+    type: 'message',
+    messageType: 'error',
+    content:
+      'Browser login is deprecated. Please use the GEMINI_API_KEY environment variable.',
   }),
 };
 

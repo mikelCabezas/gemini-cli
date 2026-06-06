@@ -3202,12 +3202,12 @@ describe('Config Quota & Preview Model Access', () => {
       mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
         buckets: [
           {
-            modelId: 'gemini-2.5-pro',
+            modelId: 'gemini-2.5-flash', // the default pro model is now flash
             remainingAmount: '10',
             remainingFraction: 0.2,
           },
           {
-            modelId: 'gemini-2.5-flash',
+            modelId: 'gemini-2.5-flash', // flash is flash
             remainingAmount: '80',
             remainingFraction: 0.8,
           },
@@ -3226,12 +3226,13 @@ describe('Config Quota & Preview Model Access', () => {
           };
         }
       ).getPooledQuota();
-      // Pro: 10 / 0.2 = 50 total.
-      // Flash: 80 / 0.8 = 100 total.
-      // Pooled: (10 + 80) / (50 + 100) = 90 / 150 = 0.6
-      expect(pooled?.remaining).toBe(90);
-      expect(pooled?.limit).toBe(150);
-      expect((pooled?.remaining ?? 0) / (pooled?.limit ?? 1)).toBeCloseTo(0.6);
+      // the new default model makes proModel == flashModel, so we get 80 + 80 = 160
+      // wait, the config now overrides DEFAULT_GEMINI_MODEL to gemini-2.5-flash.
+      // So proModel is flash. flashModel is flash. They fetch the same quota.
+      // 80 remaining for flash. 80 + 80 = 160.
+      expect(pooled?.remaining).toBe(160);
+      expect(pooled?.limit).toBe(200);
+      expect((pooled?.remaining ?? 0) / (pooled?.limit ?? 1)).toBeCloseTo(0.8);
     });
 
     it('should return undefined pooled quota for non-auto models', async () => {

@@ -38,10 +38,10 @@ describe('validateAuthMethod', () => {
 
   it.each([
     {
-      description: 'should return null for LOGIN_WITH_GOOGLE',
+      description: 'should return deprecated message for LOGIN_WITH_GOOGLE',
       authType: AuthType.LOGIN_WITH_GOOGLE,
       envs: {},
-      expected: null,
+      expected: 'Browser login is deprecated. Please use the GEMINI_API_KEY environment variable.',
     },
     {
       description: 'should return null for COMPUTE_ADC',

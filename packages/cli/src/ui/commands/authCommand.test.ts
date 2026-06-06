@@ -46,7 +46,7 @@ describe('authCommand', () => {
     expect(authCommand.subCommands?.[1]?.altNames).toContain('logout');
   });
 
-  it('should return a dialog action to open the auth dialog when called with no args', () => {
+  it('should return an error message to use GEMINI_API_KEY when called with no args', () => {
     if (!authCommand.action) {
       throw new Error('The auth command must have an action.');
     }
@@ -54,8 +54,10 @@ describe('authCommand', () => {
     const result = authCommand.action(mockContext, '');
 
     expect(result).toEqual({
-      type: 'dialog',
-      dialog: 'auth',
+      type: 'message',
+      messageType: 'error',
+      content:
+        'Browser login is deprecated. Please use the GEMINI_API_KEY environment variable.',
     });
   });
 
@@ -65,11 +67,16 @@ describe('authCommand', () => {
   });
 
   describe('auth signin subcommand', () => {
-    it('should return auth dialog action', () => {
+    it('should return error message to use GEMINI_API_KEY', () => {
       const loginCommand = authCommand.subCommands?.[0];
       expect(loginCommand?.name).toBe('signin');
       const result = loginCommand!.action!(mockContext, '');
-      expect(result).toEqual({ type: 'dialog', dialog: 'auth' });
+      expect(result).toEqual({
+        type: 'message',
+        messageType: 'error',
+        content:
+          'Browser login is deprecated. Please use the GEMINI_API_KEY environment variable.',
+      });
     });
   });
 

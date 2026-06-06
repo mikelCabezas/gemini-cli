@@ -76,9 +76,6 @@ export enum AuthType {
  * 3. GEMINI_API_KEY -> USE_GEMINI
  */
 export function getAuthTypeFromEnv(): AuthType | undefined {
-  if (process.env['GOOGLE_GENAI_USE_GCA'] === 'true') {
-    return AuthType.LOGIN_WITH_GOOGLE;
-  }
   if (process.env['GOOGLE_GENAI_USE_VERTEXAI'] === 'true') {
     return AuthType.USE_VERTEX_AI;
   }
@@ -146,10 +143,7 @@ export async function createContentGeneratorConfig(
   // If we are using Google auth or we are in Cloud Shell, there is nothing else to validate for now.
   // Return before touching the API-key keychain: on Linux without a Secret Service
   // (WSL/SSH/Docker/CI) keytar can block indefinitely on its functional probe.
-  if (
-    authType === AuthType.LOGIN_WITH_GOOGLE ||
-    authType === AuthType.COMPUTE_ADC
-  ) {
+  if (authType === AuthType.COMPUTE_ADC) {
     return contentGeneratorConfig;
   }
 
@@ -276,10 +270,13 @@ export async function createContentGenerator(
     ) {
       baseHeaders['Authorization'] = `Bearer ${config.apiKey}`;
     }
-    if (
-      config.authType === AuthType.LOGIN_WITH_GOOGLE ||
-      config.authType === AuthType.COMPUTE_ADC
-    ) {
+    if (config.authType === AuthType.LOGIN_WITH_GOOGLE) {
+      throw new Error(
+        'Browser login is deprecated. Please use the GEMINI_API_KEY environment variable.',
+      );
+    }
+
+    if (config.authType === AuthType.COMPUTE_ADC) {
       const httpOptions = { headers: baseHeaders };
       return new LoggingContentGenerator(
         await createCodeAssistContentGenerator(
