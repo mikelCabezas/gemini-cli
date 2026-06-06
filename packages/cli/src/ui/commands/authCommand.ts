@@ -5,9 +5,9 @@
  */
 
 import type {
-  OpenDialogActionReturn,
   SlashCommand,
   LogoutActionReturn,
+  MessageActionReturn,
 } from './types.js';
 import { CommandKind } from './types.js';
 import { clearCachedCredentialFile } from '@google/gemini-cli-core';
@@ -19,9 +19,11 @@ const authLoginCommand: SlashCommand = {
   description: 'Sign in or change the authentication method',
   kind: CommandKind.BUILT_IN,
   autoExecute: true,
-  action: (_context, _args): OpenDialogActionReturn => ({
-    type: 'dialog',
-    dialog: 'auth',
+  action: (_context, _args): MessageActionReturn => ({
+    type: 'message',
+    messageType: 'info',
+    content:
+      "El inicio de sesión por navegador está deprecado. Por favor, configura tu entorno con: export GEMINI_API_KEY='tu_clave'",
   }),
 };
 

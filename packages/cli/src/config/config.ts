@@ -838,7 +838,7 @@ export async function loadCliConfig(
     interactive,
   );
 
-  const defaultModel = GEMINI_MODEL_ALIAS_AUTO;
+  const defaultModel = 'gemini-2.5-flash';
   const rawModel =
     argv.model || process.env['GEMINI_MODEL'] || settings.model?.name;
 

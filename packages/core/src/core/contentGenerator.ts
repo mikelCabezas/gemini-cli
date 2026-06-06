@@ -19,7 +19,6 @@ import * as os from 'node:os';
 import { createCodeAssistContentGenerator } from '../code_assist/codeAssist.js';
 import { isCloudShell } from '../ide/detect-ide.js';
 import type { Config } from '../config/config.js';
-import { loadApiKey } from './apiKeyCredentialStorage.js';
 
 import type { UserTierId, GeminiUserTier } from '../code_assist/types.js';
 import { LoggingContentGenerator } from './loggingContentGenerator.js';
@@ -76,23 +75,8 @@ export enum AuthType {
  * 3. GEMINI_API_KEY -> USE_GEMINI
  */
 export function getAuthTypeFromEnv(): AuthType | undefined {
-  if (process.env['GOOGLE_GENAI_USE_GCA'] === 'true') {
-    return AuthType.LOGIN_WITH_GOOGLE;
-  }
-  if (process.env['GOOGLE_GENAI_USE_VERTEXAI'] === 'true') {
-    return AuthType.USE_VERTEX_AI;
-  }
-  if (process.env['GOOGLE_GEMINI_BASE_URL']) {
-    return AuthType.GATEWAY;
-  }
   if (process.env['GEMINI_API_KEY']) {
     return AuthType.USE_GEMINI;
-  }
-  if (
-    process.env['CLOUD_SHELL'] === 'true' ||
-    process.env['GEMINI_CLI_USE_COMPUTE_ADC'] === 'true'
-  ) {
-    return AuthType.COMPUTE_ADC;
   }
   return undefined;
 }
@@ -129,66 +113,27 @@ function validateBaseUrl(baseUrl: string): void {
 
 export async function createContentGeneratorConfig(
   config: Config,
-  authType: AuthType | undefined,
-  apiKey?: string,
+  _authType: AuthType | undefined,
+  _apiKey?: string,
   baseUrl?: string,
   customHeaders?: Record<string, string>,
-  vertexAiRouting?: VertexAiRoutingConfig,
+  _vertexAiRouting?: VertexAiRoutingConfig,
 ): Promise<ContentGeneratorConfig> {
+  const geminiApiKey = process.env['GEMINI_API_KEY']?.trim();
+  if (!geminiApiKey) {
+    throw new Error(
+      "El inicio de sesión por navegador está deprecado. Por favor, configura tu entorno con: export GEMINI_API_KEY='tu_clave'",
+    );
+  }
+
   const contentGeneratorConfig: ContentGeneratorConfig = {
-    authType,
+    authType: AuthType.USE_GEMINI,
     proxy: config?.getProxy(),
-    baseUrl,
+    baseUrl: baseUrl ?? 'https://generativelanguage.googleapis.com',
     customHeaders,
-    vertexAiRouting,
+    apiKey: geminiApiKey,
+    vertexai: false,
   };
-
-  // If we are using Google auth or we are in Cloud Shell, there is nothing else to validate for now.
-  // Return before touching the API-key keychain: on Linux without a Secret Service
-  // (WSL/SSH/Docker/CI) keytar can block indefinitely on its functional probe.
-  if (
-    authType === AuthType.LOGIN_WITH_GOOGLE ||
-    authType === AuthType.COMPUTE_ADC
-  ) {
-    return contentGeneratorConfig;
-  }
-
-  const geminiApiKey =
-    apiKey ||
-    process.env['GEMINI_API_KEY'] ||
-    (await loadApiKey()) ||
-    undefined;
-  const googleApiKey = process.env['GOOGLE_API_KEY'] || undefined;
-  const googleCloudProject =
-    process.env['GOOGLE_CLOUD_PROJECT'] ||
-    process.env['GOOGLE_CLOUD_PROJECT_ID'] ||
-    undefined;
-  const googleCloudLocation = process.env['GOOGLE_CLOUD_LOCATION'] || undefined;
-
-  if (authType === AuthType.USE_GEMINI && geminiApiKey) {
-    contentGeneratorConfig.apiKey = geminiApiKey;
-    contentGeneratorConfig.vertexai = false;
-
-    return contentGeneratorConfig;
-  }
-
-  if (
-    authType === AuthType.USE_VERTEX_AI &&
-    (googleApiKey || (googleCloudProject && googleCloudLocation))
-  ) {
-    contentGeneratorConfig.apiKey = googleApiKey;
-    contentGeneratorConfig.vertexai = true;
-
-    return contentGeneratorConfig;
-  }
-
-  if (authType === AuthType.GATEWAY) {
-    contentGeneratorConfig.apiKey =
-      apiKey || process.env['GEMINI_API_KEY'] || '';
-    contentGeneratorConfig.vertexai = false;
-
-    return contentGeneratorConfig;
-  }
 
   return contentGeneratorConfig;
 }
