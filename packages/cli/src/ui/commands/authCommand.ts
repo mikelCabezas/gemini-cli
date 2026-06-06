@@ -4,11 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import type {
-  SlashCommand,
-  LogoutActionReturn,
-  MessageActionReturn,
-} from './types.js';
+import type { SlashCommand, LogoutActionReturn } from './types.js';
 import { CommandKind } from './types.js';
 import { clearCachedCredentialFile } from '@google/gemini-cli-core';
 import { SettingScope } from '../../config/settings.js';
@@ -19,7 +15,7 @@ const authLoginCommand: SlashCommand = {
   description: 'Sign in or change the authentication method',
   kind: CommandKind.BUILT_IN,
   autoExecute: true,
-  action: (_context, _args): MessageActionReturn => ({
+  action: (_context, _args) => ({
     type: 'message',
     messageType: 'info',
     content:

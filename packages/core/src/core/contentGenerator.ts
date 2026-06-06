@@ -113,12 +113,24 @@ function validateBaseUrl(baseUrl: string): void {
 
 export async function createContentGeneratorConfig(
   config: Config,
-  _authType: AuthType | undefined,
-  _apiKey?: string,
+  authType: AuthType | undefined,
+  apiKey?: string,
   baseUrl?: string,
   customHeaders?: Record<string, string>,
-  _vertexAiRouting?: VertexAiRoutingConfig,
+  vertexAiRouting?: VertexAiRoutingConfig,
 ): Promise<ContentGeneratorConfig> {
+  if (authType && authType !== AuthType.USE_GEMINI) {
+    throw new Error('Only GEMINI_API_KEY authentication is supported.');
+  }
+  if (apiKey) {
+    throw new Error(
+      'Inline API keys are not supported in this build. Use process.env.GEMINI_API_KEY.',
+    );
+  }
+  if (vertexAiRouting) {
+    throw new Error('Vertex routing is not supported in this build.');
+  }
+
   const geminiApiKey = process.env['GEMINI_API_KEY']?.trim();
   if (!geminiApiKey) {
     throw new Error(

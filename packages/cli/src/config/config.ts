@@ -31,6 +31,7 @@ import {
   getVersion,
   coreEvents,
   GEMINI_MODEL_ALIAS_AUTO,
+  DEFAULT_GEMINI_MODEL,
   getAdminErrorMessage,
   isHeadlessMode,
   Config,
@@ -838,7 +839,7 @@ export async function loadCliConfig(
     interactive,
   );
 
-  const defaultModel = 'gemini-2.5-flash';
+  const defaultModel = DEFAULT_GEMINI_MODEL;
   const rawModel =
     argv.model || process.env['GEMINI_MODEL'] || settings.model?.name;
 
