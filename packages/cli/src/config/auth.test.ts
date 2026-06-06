@@ -13,7 +13,6 @@ vi.mock('@google/gemini-cli-core', async (importOriginal) => {
     await importOriginal<typeof import('@google/gemini-cli-core')>();
   return {
     ...actual,
-    loadApiKey: vi.fn().mockResolvedValue(null),
   };
 });
 
@@ -38,16 +37,18 @@ describe('validateAuthMethod', () => {
 
   it.each([
     {
-      description: 'should return null for LOGIN_WITH_GOOGLE',
+      description: 'should return an error for LOGIN_WITH_GOOGLE',
       authType: AuthType.LOGIN_WITH_GOOGLE,
       envs: {},
-      expected: null,
+      expected:
+        'Only GEMINI_API_KEY authentication is supported in this build.',
     },
     {
-      description: 'should return null for COMPUTE_ADC',
+      description: 'should return an error for COMPUTE_ADC',
       authType: AuthType.COMPUTE_ADC,
       envs: {},
-      expected: null,
+      expected:
+        'Only GEMINI_API_KEY authentication is supported in this build.',
     },
     {
       description: 'should return null for USE_GEMINI if GEMINI_API_KEY is set',
@@ -61,25 +62,26 @@ describe('validateAuthMethod', () => {
       authType: AuthType.USE_GEMINI,
       envs: {},
       expected:
-        'When using Gemini API, you must specify the GEMINI_API_KEY environment variable.\n' +
-        'Update your environment and try again (no reload needed if using .env)!',
+        "No se encontró GEMINI_API_KEY.\nConfigura tu entorno con: export GEMINI_API_KEY='tu_clave'",
     },
     {
       description:
-        'should return null for USE_VERTEX_AI if GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION are set',
+        'should return an error for USE_VERTEX_AI if GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION are set',
       authType: AuthType.USE_VERTEX_AI,
       envs: {
         GOOGLE_CLOUD_PROJECT: 'test-project',
         GOOGLE_CLOUD_LOCATION: 'test-location',
       },
-      expected: null,
+      expected:
+        'Only GEMINI_API_KEY authentication is supported in this build.',
     },
     {
       description:
-        'should return null for USE_VERTEX_AI if GOOGLE_API_KEY is set',
+        'should return an error for USE_VERTEX_AI if GOOGLE_API_KEY is set',
       authType: AuthType.USE_VERTEX_AI,
       envs: { GOOGLE_API_KEY: 'test-api-key' },
-      expected: null,
+      expected:
+        'Only GEMINI_API_KEY authentication is supported in this build.',
     },
     {
       description:
@@ -87,17 +89,15 @@ describe('validateAuthMethod', () => {
       authType: AuthType.USE_VERTEX_AI,
       envs: {},
       expected:
-        'When using Vertex AI, you must specify either:\n' +
-        '• GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION environment variables.\n' +
-        '• GOOGLE_API_KEY environment variable (if using express mode).\n' +
-        'Update your environment and try again (no reload needed if using .env)!',
+        'Only GEMINI_API_KEY authentication is supported in this build.',
     },
     {
       description: 'should return an error message for an invalid auth method',
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       authType: 'invalid-method' as any,
       envs: {},
-      expected: 'Invalid auth method selected.',
+      expected:
+        'Only GEMINI_API_KEY authentication is supported in this build.',
     },
   ])('$description', async ({ authType, envs, expected }) => {
     for (const [key, value] of Object.entries(envs)) {

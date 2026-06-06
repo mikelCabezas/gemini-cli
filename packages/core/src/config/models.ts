@@ -58,7 +58,7 @@ export const PREVIEW_GEMINI_3_1_CUSTOM_TOOLS_MODEL =
 // TODO: set to none and const once the experiment for 3_5 flash rollut can be
 // cleaned up.
 export let PREVIEW_GEMINI_FLASH_MODEL = 'gemini-3-flash-preview';
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-pro';
+export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 // TODO: Set to const and update to 'gemini-3.5-flash' once the experiment for
 // 3_5 flash rollut can be cleaned up.
 // This is set to either the same as the DEFAULT_GEMINI_3_5_FLASH_MODEL const
