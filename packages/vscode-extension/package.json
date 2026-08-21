@@ -1,0 +1,62 @@
+{
+  "name": "antigravity-vscode",
+  "displayName": "Anti Gravity Project Remote Control",
+  "description": "Remote control your projects from VS Code using Anti Gravity SDK and GitHub integration",
+  "version": "1.0.0",
+  "publisher": "antigravity",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:antigravity.startRemoteSession",
+    "onCommand:antigravity.executeCommand",
+    "onCommand:antigravity.listRepositories"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "antigravity.startRemoteSession",
+        "title": "Anti Gravity: Start Remote Control Session"
+      },
+      {
+        "command": "antigravity.executeCommand",
+        "title": "Anti Gravity: Execute Remote Prompt / Command"
+      },
+      {
+        "command": "antigravity.listRepositories",
+        "title": "Anti Gravity: List Remote GitHub Repositories"
+      }
+    ],
+    "configuration": {
+      "title": "Anti Gravity",
+      "properties": {
+        "antigravity.githubToken": {
+          "type": "string",
+          "default": "",
+          "description": "GitHub Personal Access Token for repo remote control"
+        },
+        "antigravity.geminiApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Gemini / Anti Gravity API Key"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "build": "npm run compile"
+  },
+  "dependencies": {
+    "@antigravity/sdk": "*"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.80.0",
+    "typescript": "^5.3.3"
+  }
+}
